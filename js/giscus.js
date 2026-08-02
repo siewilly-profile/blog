@@ -55,7 +55,8 @@ async function mountGiscus(options) {
     script.setAttribute("data-reactions-enabled", cfg.reactionsEnabled || "1");
     script.setAttribute("data-emit-metadata", cfg.emitMetadata || "0");
     script.setAttribute("data-input-position", cfg.inputPosition || "top");
-    script.setAttribute("data-theme", cfg.theme || "preferred_color_scheme");
+    var nightReading = document.documentElement.getAttribute("data-theme") === "night";
+    script.setAttribute("data-theme", nightReading ? "dark" : (cfg.theme || "preferred_color_scheme"));
     script.setAttribute("data-lang", cfg.lang || "zh-TW");
 
     thread.appendChild(script);

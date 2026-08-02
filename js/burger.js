@@ -1,3 +1,13 @@
+(function applyStoredReadingMode() {
+    try {
+        if (window.localStorage.getItem('siewilly-reading-mode') === 'night') {
+            document.documentElement.setAttribute('data-theme', 'night');
+        }
+    } catch (error) {
+        // Storage can be unavailable in strict privacy modes; the toggle still works for this visit.
+    }
+})();
+
 document.addEventListener('DOMContentLoaded', function () {
     var path = window.location.pathname.replace(/\\/g, '/');
     var isInPages = path.indexOf('/pages/') !== -1;
@@ -83,7 +93,10 @@ document.addEventListener('DOMContentLoaded', function () {
             '</div>' +
             '<nav class="sidebar-nav" aria-label="主要導覽">' + navLinksHtml + '</nav>' +
             '<footer class="sidebar-footer">' +
-                '<span class="sidebar-footer-seal" aria-hidden="true">栖</span>' +
+                '<button class="night-mode-toggle" id="night-mode-toggle" type="button" aria-pressed="false">' +
+                    '<span class="night-mode-seal" aria-hidden="true">月</span>' +
+                    '<span class="night-mode-copy"><strong>夜讀模式</strong><small>Moon reading</small></span>' +
+                '</button>' +
                 '<p class="sidebar-poem">以墨為鋒<br><span>以碼會友</span></p>' +
             '</footer>' +
         '</div>' +
@@ -93,7 +106,44 @@ document.addEventListener('DOMContentLoaded', function () {
     document.body.appendChild(sidebar);
 
     var closeBtn = document.getElementById('scroll-close');
+    var nightModeToggle = document.getElementById('night-mode-toggle');
     var previousBodyOverflow = '';
+
+    function isNightMode() {
+        return document.documentElement.getAttribute('data-theme') === 'night';
+    }
+
+    function updateNightModeButton() {
+        var night = isNightMode();
+        nightModeToggle.setAttribute('aria-pressed', String(night));
+        nightModeToggle.setAttribute('aria-label', night ? '切換為日間模式' : '切換為夜讀模式');
+        nightModeToggle.querySelector('.night-mode-seal').textContent = night ? '日' : '月';
+        nightModeToggle.querySelector('strong').textContent = night ? '日間模式' : '夜讀模式';
+        nightModeToggle.querySelector('small').textContent = night ? 'Day reading' : 'Moon reading';
+    }
+
+    function updateGiscusTheme(night) {
+        var frame = document.querySelector('iframe.giscus-frame');
+        if (!frame || !frame.contentWindow) return;
+        frame.contentWindow.postMessage({
+            giscus: { setConfig: { theme: night ? 'dark' : 'light' } }
+        }, 'https://giscus.app');
+    }
+
+    updateNightModeButton();
+
+    nightModeToggle.addEventListener('click', function () {
+        var night = !isNightMode();
+        if (night) document.documentElement.setAttribute('data-theme', 'night');
+        else document.documentElement.removeAttribute('data-theme');
+
+        try {
+            window.localStorage.setItem('siewilly-reading-mode', night ? 'night' : 'day');
+        } catch (error) {}
+
+        updateNightModeButton();
+        updateGiscusTheme(night);
+    });
 
     function getFocusableItems() {
         return Array.from(sidebar.querySelectorAll('a[href], button:not([disabled])'));
@@ -162,16 +212,33 @@ document.addEventListener('DOMContentLoaded', function () {
     bttWrapper.id = 'backToTop';
     bttWrapper.type = 'button';
     bttWrapper.setAttribute('aria-label', '回到頂部');
-    bttWrapper.innerHTML = '<span>點我回頂部</span><span class="back-to-top-seal" aria-hidden="true">栖</span>';
+    bttWrapper.innerHTML = '<span class="back-to-top-copy">點我回頂部</span><span class="back-to-top-seal" aria-hidden="true">栖</span>';
 
     document.body.appendChild(bttWrapper);
 
-    window.addEventListener('scroll', function () {
-        bttWrapper.classList.toggle('is-visible', window.scrollY > 300);
-    }, { passive: true });
+    var backToTopTicking = false;
+
+    function updateBackToTop() {
+        backToTopTicking = false;
+        var visible = (window.scrollY || document.documentElement.scrollTop) > 300;
+        bttWrapper.classList.toggle('is-visible', visible);
+        bttWrapper.tabIndex = visible ? 0 : -1;
+        bttWrapper.setAttribute('aria-hidden', String(!visible));
+    }
+
+    function requestBackToTopUpdate() {
+        if (backToTopTicking) return;
+        backToTopTicking = true;
+        window.requestAnimationFrame(updateBackToTop);
+    }
+
+    window.addEventListener('scroll', requestBackToTopUpdate, { passive: true });
+    window.addEventListener('pageshow', requestBackToTopUpdate);
+    updateBackToTop();
 
     bttWrapper.addEventListener('click', function () {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     });
 
     // Load optional integrations lazily to avoid blocking first paint.

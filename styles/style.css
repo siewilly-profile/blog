@@ -1446,20 +1446,37 @@ body {
 .friend-card {
     display: flex;
     align-items: center;
+    position: relative;
+    overflow: hidden;
     background: var(--paper-light);
     border: 1px solid rgba(184, 134, 11, 0.15);
     border-radius: 12px;
     padding: 20px 24px;
     text-decoration: none;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease, border-color 0.32s ease, background-color 0.32s ease;
     box-shadow: 0 4px 12px rgba(44, 44, 44, 0.04);
+}
+
+.friend-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 76%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--vermillion) 22%, var(--vermillion) 78%, transparent);
+    transform: translateX(-50%) scaleX(0);
+    transform-origin: center;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .friend-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 10px 24px rgba(44, 44, 44, 0.08);
+    box-shadow: 0 12px 25px rgba(44, 44, 44, 0.12), 0 2px 5px rgba(44, 44, 44, 0.05);
     border-color: rgba(194, 58, 43, 0.3);
 }
+
+.friend-card:hover::before { transform: translateX(-50%) scaleX(1); }
 
 .friend-avatar {
     width: 68px;
@@ -1468,12 +1485,12 @@ body {
     object-fit: cover;
     margin-right: 20px;
     border: 2px solid rgba(184, 134, 11, 0.2);
-    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease;
     box-shadow: 0 2px 8px rgba(44, 44, 44, 0.1);
 }
 
 .friend-card:hover .friend-avatar {
-    transform: rotate(360deg);
+    transform: translateY(-2px) rotate(-2deg) scale(1.025);
     border-color: rgba(194, 58, 43, 0.4);
 }
 
@@ -2443,12 +2460,58 @@ body {
 .sidebar-footer {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 12px;
+    justify-content: space-between;
+    gap: 16px;
     margin-top: auto;
     padding-top: 22px;
     opacity: 0;
 }
+
+.night-mode-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 5px;
+    padding: 5px 8px 5px 5px;
+    background: transparent;
+    color: var(--ink-dark);
+    font-family: var(--font-nav);
+    text-align: left;
+    cursor: pointer;
+    transition: background 260ms ease, transform 260ms ease;
+}
+
+.night-mode-toggle:hover,
+.night-mode-toggle:focus-visible {
+    background: rgba(194, 58, 43, 0.07);
+    transform: translateY(-1px);
+}
+
+.night-mode-toggle:focus-visible { outline: 2px solid rgba(194, 58, 43, 0.38); outline-offset: 2px; }
+
+.night-mode-seal {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    border: 2px double rgba(194, 58, 43, 0.72);
+    color: var(--vermillion);
+    font-family: var(--font-brand);
+    font-size: 19px;
+    transform: rotate(-5deg);
+    transition: transform 320ms cubic-bezier(0.22, 1.3, 0.36, 1), background 300ms ease;
+}
+
+.night-mode-toggle[aria-pressed="true"] .night-mode-seal {
+    background: rgba(194, 58, 43, 0.12);
+    transform: rotate(4deg);
+}
+
+.night-mode-copy { display: grid; gap: 1px; }
+.night-mode-copy strong { font-size: 12px; font-weight: 500; letter-spacing: 2px; white-space: nowrap; }
+.night-mode-copy small { color: var(--ink-light); font-size: 8px; letter-spacing: 1px; white-space: nowrap; }
 
 .scroll-sidebar.is-open .sidebar-footer {
     animation: drawerReveal 0.5s ease-out 0.42s both;
@@ -2836,7 +2899,7 @@ body {
     box-shadow: 0 8px 20px rgba(206, 92, 92, 0.3);
 }
 
-.back-to-top-wrapper span {
+.back-to-top-copy {
     max-width: 0;
     opacity: 0;
     white-space: nowrap;
@@ -2847,10 +2910,80 @@ body {
     transition: max-width 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, margin-right 0.4s ease;
 }
 
-.back-to-top-wrapper:hover span {
+.back-to-top-wrapper:hover .back-to-top-copy {
     max-width: 120px;
     opacity: 1;
     margin-right: 10px;
+}
+
+/* 夜讀模式：保留朱紅與古金，將宣紙轉成深墨棕。 */
+html[data-theme="night"] {
+    color-scheme: dark;
+    --ink-black: #f0e6d6;
+    --ink-dark: #dfd3c1;
+    --ink-medium: #bcb09f;
+    --ink-light: #948979;
+    --paper-cream: #191512;
+    --paper-warm: #211a16;
+    --paper-light: #29211b;
+    --vermillion: #d95a49;
+    --vermillion-light: #ed7865;
+    --gold-ancient: #c69a43;
+    --gold-light: #ddb762;
+    --cloud-white: rgba(42, 34, 28, 0.88);
+    --shadow-ink: rgba(0, 0, 0, 0.26);
+    --shadow-deep: rgba(0, 0, 0, 0.48);
+}
+
+body,
+.top_list,
+.scroll-content,
+.sidebar-widget,
+.about-container,
+.comments-card {
+    transition-property: background-color, border-color, color, box-shadow;
+    transition-duration: 320ms;
+    transition-timing-function: ease;
+}
+
+html[data-theme="night"] body {
+    background-image:
+        radial-gradient(ellipse at 18% 48%, rgba(217, 90, 73, 0.055) 0%, transparent 48%),
+        radial-gradient(ellipse at 82% 18%, rgba(198, 154, 67, 0.055) 0%, transparent 48%),
+        repeating-linear-gradient(4deg, rgba(244, 226, 198, 0.012) 0 1px, transparent 1px 6px);
+}
+
+html[data-theme="night"] .scroll-content {
+    background-color: #241c17;
+    background-image:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.2), transparent 9%, transparent 91%, rgba(0, 0, 0, 0.22)),
+        radial-gradient(ellipse at 28% 12%, rgba(217, 90, 73, 0.055), transparent 38%),
+        repeating-linear-gradient(2deg, rgba(240, 222, 195, 0.018) 0 1px, transparent 1px 5px);
+}
+
+html[data-theme="night"] .scroll-close { background: rgba(25, 20, 17, 0.62); }
+html[data-theme="night"] .page-transition-overlay { background: var(--paper-warm); }
+html[data-theme="night"] .transition-paper { background-color: #29211b; }
+html[data-theme="night"] .showcase-card,
+html[data-theme="night"] .journey-card,
+html[data-theme="night"] .goal-item { background: var(--paper-light); }
+html[data-theme="night"] .card-ink-bg { filter: brightness(0.48) saturate(0.72); }
+html[data-theme="night"] .article-body pre,
+html[data-theme="night"] .code-block-shell { background: #100d0b; color: #eee3d2; }
+html[data-theme="night"] .comments-card,
+html[data-theme="night"] .comment-item { background: rgba(42, 34, 28, 0.86); }
+html[data-theme="night"] .comment-form input,
+html[data-theme="night"] .comment-form textarea { background: rgba(25, 20, 17, 0.9); border-color: rgba(240, 230, 214, 0.16); }
+
+@media (prefers-reduced-motion: reduce) {
+    body,
+    .top_list,
+    .scroll-content,
+    .sidebar-widget,
+    .about-container,
+    .comments-card,
+    .night-mode-toggle,
+    .night-mode-seal { transition-duration: 0.01ms; }
 }
 
 .back-to-top-seal {
